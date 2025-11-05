@@ -68,6 +68,21 @@ class ProdutoController extends Produto {
             return res.status(500).json({ mensagem: "Erro ao atualizar produto." });
         }
     }
+    static async excluir(req: Request, res: Response): Promise<Response> {
+        try {
+            const idProdutoParam = req.params.idProduto;
+            const idProduto = Number(idProdutoParam);
+            const respostaModelo = await Produto.removerProduto(idProduto);
+            if (respostaModelo) {
+                return res.status(200).json({ mensagem: "Produto excluído com sucesso." });
+            } else {
+                return res.status(400).json({ mensagem: "Erro ao excluir produto." });
+            }
+        } catch (error) {
+            console.error(`Erro ao excluir produto: ${error}`);
+            return res.status(500).json({ mensagem: "Erro ao excluir produto." });
+        }
+    }
 }
 
 export default ProdutoController;

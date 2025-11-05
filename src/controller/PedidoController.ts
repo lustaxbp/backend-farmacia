@@ -1,6 +1,11 @@
 import { Pedido, type ItemDTO } from "../model/Pedido.js";
 import type { Request, Response } from "express";
 
+class PedidoDTO {
+    idCliente!: number;
+    itens!: ItemDTO[];
+}
+
 class PedidoController extends Pedido {
 
   static async todos(req: Request, res: Response): Promise<any> {
@@ -45,11 +50,12 @@ class PedidoController extends Pedido {
   static async novoItem(req: Request, res: Response): Promise<any> {
     try {
       const idVenda = Number(req.params.id);
-      const { idProduto, qtdProduto, precoUnit } = req.body as ItemDTO;
+      const { idProduto, qtdProduto, precoUnit }: ItemDTO = req.body as ItemDTO;
       if (!idProduto || !qtdProduto || typeof precoUnit !== "number") {
         return res.status(400).json({ mensagem: "idProduto, qtdProduto e precoUnit são obrigatórios." });
       }
-      const ok = await Pedido.adicionarItem(idVenda, { idProduto, qtdProduto, precoUnit });
+      const novoItem: ItemDTO = { idProduto, qtdProduto, precoUnit };
+      const ok = await Pedido.adicionarItem(idVenda, novoItem);
       return ok
         ? res.status(201).json({ mensagem: "Item adicionado com sucesso." })
         : res.status(400).json({ mensagem: "Não foi possível adicionar o item." });

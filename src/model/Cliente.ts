@@ -3,13 +3,13 @@ import { DatabaseModel } from "./DatabaseModel.js";
 const database = new DatabaseModel().pool;
 
 export class Cliente {
-  private idCliente?: number;  
+  private idCliente?: number;
   private nome: string;
   private cpf: string;
 
-  constructor( _nome: string, _cpf: string) {    
-    this.nome = _nome;
-    this.cpf = _cpf;
+  constructor(nome: string, cpf: string) {
+    this.nome = nome;
+    this.cpf = cpf;
   }
 
   // ========== GETTERS ==========
@@ -57,7 +57,7 @@ export class Cliente {
       const queryInsertCliente = `INSERT INTO Cliente (nome, cpf)
         VALUES ( $1, $2)      
         RETURNING id_cliente;`;
-        
+
       const result = await database.query(queryInsertCliente, [
         cliente.nome.toUpperCase(),
         cliente.cpf
@@ -75,4 +75,46 @@ export class Cliente {
       return false
     }
   }
-} 
+
+  // UPDATE
+  static async atualizarCliente(idCliente: number, cliente: Cliente): Promise<boolean> {
+    try {
+      const queryUpdateCliente = `UPDATE cliente
+        SET nome = $1,
+            cpf = $2
+        WHERE id_cliente = $3;`;
+      const result = await database.query(queryUpdateCliente, [
+        cliente.nome.toUpperCase(),
+        cliente.cpf,
+        idCliente
+      ]);
+      if ((result?.rowCount ?? 0) > 0) {
+        console.log(`Cliente atualizado com sucesso. ID: ${idCliente}`);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error(`Erro ao atualizar cliente: ${error}`);
+      return false;
+    }
+  }
+  // DELETE
+  static async removerCliente(idCliente: number): Promise<boolean> {
+
+
+    try {
+      const queryDeleteCliente = `DELETE FROM cliente WHERE id_cliente = $1;`;
+      const result = await database.query(queryDeleteCliente, [idCliente]);
+      if ((result?.rowCount ?? 0) > 0) {
+        console.log(`Cliente removido com sucesso. ID: ${idCliente}`);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error(`Erro ao remover cliente: ${error}`);
+      return false;
+    }
+  }
+
+}
+export default Cliente;

@@ -220,4 +220,24 @@ export class Produto {
             return false;
         }
     }
+ static async removerProduto(idProduto: number): Promise<boolean> {
+        try {
+            const query = `
+        DELETE FROM produto
+         WHERE id_produto = $1
+        RETURNING id_produto;
+      `;
+            const params = [idProduto];
+
+            const result = await database.query(query, params);
+            if (result.rows.length > 0) {
+                console.log(`Produto removido. ID: ${result.rows[0].id_produto}`);
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error(`Erro ao remover produto: ${error}`);
+            return false;
+        }
+    }
 }

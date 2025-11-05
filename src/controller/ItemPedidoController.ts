@@ -1,6 +1,13 @@
 import { ItemPedido } from "../model/ItemPedido.js";
 import type { Request, Response } from "express";
 
+class ItemPedidoDTO {
+    idVenda!: number;
+    idProduto!: number;
+    qtdProduto!: number;
+    precoUnit!: number;
+}
+
 class ItemPedidoController extends ItemPedido {
 
     static async todos(req: Request, res: Response): Promise<Response> {
@@ -16,7 +23,7 @@ class ItemPedidoController extends ItemPedido {
 
     static async novo(req: Request, res: Response): Promise<Response> {
         try {
-            const dados = req.body;
+            const dados : ItemPedidoDTO = req.body;
             const item = new ItemPedido(
                 dados.idVenda,
                 dados.idProduto,
@@ -40,7 +47,7 @@ class ItemPedidoController extends ItemPedido {
         try {
             const idVenda = Number(req.params.idVenda);
             const idProduto = Number(req.params.idProduto);
-            const campos = req.body;
+            const campos : Partial<ItemPedidoDTO> = req.body;
             const ok = await ItemPedido.atualizarItem(idVenda, idProduto, campos);
 
             return ok
